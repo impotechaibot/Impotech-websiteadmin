@@ -1,0 +1,7 @@
+ImpoTech Admin Theme Update
+- Added five theme presets: Carbon Gold, Racing Red, Electric Blue, Titanium Silver, Emerald Night.
+- Emerald Night is the default.
+- Added per-token color picker and HEX input for Main Background, Section Background, Product Card, Main Text, Secondary Text, Accent/Button, Border.
+- Added live theme preview.
+- Existing typography, radius, mode, product layout, background image/color and overlay controls are retained.
+- Theme continues to save through the existing site_settings theme setting bridge.

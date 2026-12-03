@@ -385,3 +385,20 @@ src/
     ├── Support.jsx / Faqs.jsx / Policies.jsx
     ├── SeoAdvanced.jsx / DeployGuide.jsx
 ```
+
+## Admin password change with Gmail OTP
+
+The Admin panel includes **System → পাসওয়ার্ড ও নিরাপত্তা** (`/account-security`). A signed-in admin can request a recovery OTP to the email address on the current Supabase Auth user, enter the six-digit code, and set a new password. The code is verified with Supabase Auth (`verifyOtp` with `type: 'recovery'`) before `updateUser({ password })` is called. No password is stored in an application table.
+
+### Required Supabase email template setting
+
+For the user to receive a numeric code (rather than only a clickable recovery link), open **Supabase Dashboard → Authentication → Email Templates → Reset Password** and make the email body display the recovery token, for example:
+
+```html
+<h2>ImpoTech Admin password verification</h2>
+<p>Your password-change verification code is:</p>
+<h1>{{ .Token }}</h1>
+<p>This code expires according to your Supabase Auth email OTP settings. If you did not request this, ignore this email.</p>
+```
+
+Save the template. Keep the template configured for the **Reset Password / recovery** email. Then deploy the updated Admin project. The feature uses the currently authenticated Admin user's Supabase email; it does not let a visitor choose a different recipient. Supabase email delivery limits and SMTP configuration still apply.
