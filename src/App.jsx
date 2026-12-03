@@ -45,6 +45,7 @@ import DeployGuide from './pages/DeployGuide.jsx';
 import GithubPush from './pages/GithubPush.jsx';
 import CheckoutSettings from './pages/CheckoutSettings.jsx';
 import PageBuilder from './pages/PageBuilder.jsx';
+import AccountSecurity from './pages/AccountSecurity.jsx';
 
 export default function App() {
   const { loading } = useAuth();
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="/settings" element={<SiteSettings />} />
         <Route path="/checkout-settings" element={<CheckoutSettings />} />
         <Route path="/page-builder" element={<PageBuilder />} />
+        <Route path="/account-security" element={<AccountSecurity />} />
         <Route path="/home" element={<HomeContent />} />
         <Route path="/theme" element={<ThemeSettings />} />
         <Route path="/content" element={<ContentPages />} />
