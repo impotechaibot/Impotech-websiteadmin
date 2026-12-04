@@ -46,6 +46,7 @@ import GithubPush from './pages/GithubPush.jsx';
 import CheckoutSettings from './pages/CheckoutSettings.jsx';
 import PageBuilder from './pages/PageBuilder.jsx';
 import AccountSecurity from './pages/AccountSecurity.jsx';
+import Notifications from './pages/Notifications.jsx';
 
 export default function App() {
   const { loading } = useAuth();
@@ -103,6 +104,7 @@ export default function App() {
         <Route path="/checkout-settings" element={<CheckoutSettings />} />
         <Route path="/page-builder" element={<PageBuilder />} />
         <Route path="/account-security" element={<AccountSecurity />} />
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="/home" element={<HomeContent />} />
         <Route path="/theme" element={<ThemeSettings />} />
         <Route path="/content" element={<ContentPages />} />
