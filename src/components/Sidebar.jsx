@@ -4,7 +4,7 @@ import {
   Settings, Home, Palette, FileText, Search, BarChart3, Sparkles, X, Database,
   Receipt, Truck, Rocket, Wrench, RefreshCw, Plug, CreditCard, MessageSquare,
   RotateCcw, ShieldCheck, Megaphone, Gift, Boxes, Factory, ShoppingBag,
-  Headphones, HelpCircle, ScrollText, Store, Globe, Github, KeyRound,
+  Headphones, HelpCircle, ScrollText, Store, Globe, Github, KeyRound, BellRing,
 } from 'lucide-react';
 
 /**
@@ -98,6 +98,7 @@ const NAV = [
       { to: '/deploy', label: 'ডিপ্লয় গাইড', icon: Github },
       { to: '/github', label: 'GitHub পুশ', icon: Github },
       { to: '/account-security', label: 'পাসওয়ার্ড ও নিরাপত্তা', icon: KeyRound },
+      { to: '/notifications', label: 'Push Notification', icon: BellRing },
     ],
   },
 ];
