@@ -12,7 +12,7 @@ import { dateTimeBn } from '../lib/format.js';
 
 const EMPTY = {
   product_id: '', customer_name: '', customer_email: '',
-  rating: 5, title: '', text: '', status: 'approved',
+  rating: 5, title: '', text: '', status: 'approved', is_sample: false,
 };
 
 export default function Reviews() {
@@ -55,6 +55,7 @@ export default function Reviews() {
       title: r.title || '',
       text: r.text || '',
       status: r.status || 'approved',
+      is_sample: r.source === 'admin_sample' || r.is_sample === true,
     });
     setEditing(r.id);
     setDrawer(true);
@@ -73,7 +74,7 @@ export default function Reviews() {
       title: form.title.trim(),
       text: form.text.trim(),
       status: form.status,
-      source: 'admin',
+      source: form.is_sample ? 'admin_sample' : 'admin',
     };
     try {
       if (editing) await updateReview(editing, payload);
@@ -93,6 +94,7 @@ export default function Reviews() {
     { key: 'name', label: 'কাস্টমার', render: (r) => (
       <div>
         <p>{r.customer_name}</p>
+        {r.source === 'admin_sample' && <span className="text-[11px] text-amber-400">নমুনা রিভিউ</span>}
         {r.customer_email && <p className="text-xs text-ink-muted">{r.customer_email}</p>}
       </div>
     ) },
@@ -212,6 +214,7 @@ export default function Reviews() {
               onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </div>
 
+          <label className="flex items-start gap-2 text-sm rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"><input type="checkbox" checked={!!form.is_sample} onChange={(e) => setForm({ ...form, is_sample: e.target.checked })}/><span>এটিকে নমুনা রিভিউ হিসেবে চিহ্নিত করুন। নমুনা রিভিউকে বাস্তব ক্রেতার যাচাইকৃত অভিজ্ঞতা হিসেবে দেখানো যাবে না।</span></label>
           <div>
             <label className="label">রিভিউ *</label>
             <textarea className="input min-h-[110px]" value={form.text}

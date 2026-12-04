@@ -3,6 +3,22 @@ import toast from 'react-hot-toast';
 import { getSetting, saveSetting } from '../services/settings.js';
 import ImageUploader from '../components/ImageUploader.jsx';
 
+const THEME_PRESETS = {
+  carbon: { label: 'Carbon Gold', colors: { mainBackground:'#101114', sectionBackground:'#191B20', productCard:'#22252B', mainText:'#FFFFFF', secondaryText:'#B8BBC3', accent:'#F0B429', border:'#343840' } },
+  racing: { label: 'Racing Red', colors: { mainBackground:'#101014', sectionBackground:'#1C1C22', productCard:'#26262D', mainText:'#FFFFFF', secondaryText:'#B8B8C2', accent:'#EF3340', border:'#393942' } },
+  blue: { label: 'Electric Blue', colors: { mainBackground:'#080F1C', sectionBackground:'#111D30', productCard:'#192840', mainText:'#F8FAFF', secondaryText:'#B5C4D9', accent:'#258BFF', border:'#2C4564' } },
+  titanium: { label: 'Titanium Silver', colors: { mainBackground:'#F2F3F5', sectionBackground:'#FFFFFF', productCard:'#FFFFFF', mainText:'#17191D', secondaryText:'#626873', accent:'#D69B16', border:'#DDE0E5' } },
+  emerald: { label: 'Emerald Night', colors: { mainBackground:'#0B1411', sectionBackground:'#14231D', productCard:'#1C3027', mainText:'#F4FFF8', secondaryText:'#B5C9BD', accent:'#29B878', border:'#345143' } },
+};
+const COLOR_FIELDS = [
+  ['mainBackground','Main background'], ['sectionBackground','Section background'],
+  ['productCard','Product card'], ['mainText','Main text'],
+  ['secondaryText','Secondary text'], ['accent','Accent / Button'], ['border','Border'],
+];
+const DEFAULT_THEME = { preset:'emerald', mode:'dark', accent:'#29B878', accentDark:'#18895A', fontScale:100, radius:18, colors:THEME_PRESETS.emerald.colors };
+const validHex = (value) => /^#[0-9a-fA-F]{6}$/.test(value);
+
+
 const PRESETS = ['#f0b429', '#22c55e', '#3b82f6', '#ef4444', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
 const BG_PRESETS = [
   { id: 'charcoal', label: 'চারকোল', value: '#08080a' },
@@ -21,7 +37,7 @@ export default function ThemeSettings() {
   useEffect(() => {
     (async () => {
       const [t, b, l] = await Promise.all([getSetting('theme'), getSetting('background'), getSetting('layout')]);
-      setTheme(t || { accent: '#f0b429', accentDark: '#c9920f', fontScale: 100, radius: 18, mode: 'dark' });
+      setTheme(t ? { ...DEFAULT_THEME, ...t, colors: { ...DEFAULT_THEME.colors, ...(t.colors || {}) } } : DEFAULT_THEME);
       setBg(b || { type: 'color', color: '#08080a', image: '', overlay: 45, blur: 0 });
       setLayout(l || { imageRatio: 'square', titleStyle: 'stacked', priceStyle: 'inline', buttonStyle: 'split', descStyle: 'plain', spacing: 'cozy', stickyBar: true, showRelated: true, showReviews: true });
     })();
@@ -46,14 +62,66 @@ export default function ThemeSettings() {
       </div>
 
       <div className="card space-y-4">
-        <h2 className="font-semibold">অ্যাকসেন্ট কালার</h2>
+        <div>
+          <h2 className="font-semibold">ওয়েবসাইট থিম প্রিসেট</h2>
+          <p className="text-sm text-ink-muted mt-1">এক ক্লিকে সম্পূর্ণ ওয়েবসাইটের রঙ পরিবর্তন করুন। ডিফল্ট: Emerald Night</p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {Object.entries(THEME_PRESETS).map(([id, preset]) => (
+            <button key={id} type="button"
+              className={`rounded-xl border p-3 text-left transition ${theme.preset === id ? 'border-accent ring-2 ring-accent/30' : 'border-line'}`}
+              onClick={() => setTheme({ ...theme, preset:id, colors:{ ...preset.colors }, accent:preset.colors.accent, accentDark:preset.colors.accent })}>
+              <div className="flex gap-1.5 mb-2">
+                {Object.values(preset.colors).map((color, i) => <span key={i} className="h-6 flex-1 rounded" style={{backgroundColor:color,border:'1px solid rgba(128,128,128,.25)'}} />)}
+              </div>
+              <span className="text-sm font-medium">{preset.label}</span>
+              {theme.preset === id && <span className="ml-2 text-xs text-accent">নির্বাচিত</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="card space-y-4">
+        <div>
+          <h2 className="font-semibold">Custom Color Editor</h2>
+          <p className="text-sm text-ink-muted mt-1">প্রতিটি রং Color Picker অথবা HEX কোড লিখে পরিবর্তন করুন। উদাহরণ: #0B1411</p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {COLOR_FIELDS.map(([key, label]) => (
+            <div key={key} className="space-y-1.5">
+              <label className="label">{label}</label>
+              <div className="flex items-center gap-2">
+                <input aria-label={`${label} color picker`} type="color" className="h-11 w-14 rounded-lg border border-line bg-transparent p-1"
+                  value={validHex(theme.colors?.[key]) ? theme.colors[key] : DEFAULT_THEME.colors[key]}
+                  onChange={(e) => setTheme({ ...theme, preset:'custom', colors:{...theme.colors,[key]:e.target.value}, ...(key === 'accent' ? {accent:e.target.value} : {}) })} />
+                <input aria-label={`${label} HEX`} className="input font-mono uppercase" value={theme.colors?.[key] || ''}
+                  maxLength={7} placeholder="#000000"
+                  onChange={(e) => setTheme({ ...theme, preset:'custom', colors:{...theme.colors,[key]:e.target.value}, ...(key === 'accent' ? {accent:e.target.value} : {}) })}
+                  onBlur={() => { if (!validHex(theme.colors?.[key])) setTheme((old) => ({...old, colors:{...old.colors,[key]:DEFAULT_THEME.colors[key]}})); }} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl p-4 space-y-2" style={{background:theme.colors?.mainBackground,color:theme.colors?.mainText,border:`1px solid ${theme.colors?.border}`}}>
+          <div className="text-sm font-semibold">লাইভ প্রিভিউ — ImpoTech</div>
+          <div className="rounded-lg p-3" style={{background:theme.colors?.sectionBackground,border:`1px solid ${theme.colors?.border}`}}>
+            <div className="font-medium">প্রিমিয়াম বাইক অ্যাকসেসরিজ</div>
+            <div className="text-sm mt-1" style={{color:theme.colors?.secondaryText}}>আপনার পছন্দের পণ্য বেছে নিন</div>
+            <div className="rounded-lg p-3 mt-3" style={{background:theme.colors?.productCard,border:`1px solid ${theme.colors?.border}`}}>Product Card</div>
+            <button type="button" className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{background:theme.colors?.accent}}>অর্ডার করুন</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card space-y-4">
+        <h2 className="font-semibold">অ্যাকসেন্ট কালার (Legacy / compatibility)</h2>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((c) => (
             <button key={c} className={`w-9 h-9 rounded-lg border-2 ${theme.accent === c ? 'border-white' : 'border-transparent'}`}
-              style={{ background: c }} onClick={() => setTheme({ ...theme, accent: c })} />
+              style={{ background: c }} onClick={() => setTheme({ ...theme, preset:'custom', accent: c, colors:{...theme.colors, accent:c} })} />
           ))}
           <input type="color" className="w-9 h-9 rounded-lg bg-transparent"
-            value={theme.accent} onChange={(e) => setTheme({ ...theme, accent: e.target.value })} />
+            value={theme.accent} onChange={(e) => setTheme({ ...theme, preset:'custom', accent: e.target.value, colors:{...theme.colors, accent:e.target.value} })} />
         </div>
       </div>
 

@@ -14,7 +14,7 @@ import { generateProductDescription, geminiReady } from '../lib/gemini.js';
 
 const EMPTY = {
   name: '', name_bn: '', category_id: '', price: '', old_price: '', stock: '',
-  description: '', images: [], videos: [], video_autoplay: false,
+  description: '', meta_title: '', meta_description: '', seo_keywords: [], images: [], videos: [], video_autoplay: false,
   badge: '', tag: '', colors: [], features: [], featured: false, active: true,
 };
 
@@ -89,6 +89,9 @@ export default function Products() {
       old_price: Number(form.old_price) || 0,
       stock: Number(form.stock) || 0,
       description: form.description,
+      meta_title: form.meta_title || '',
+      meta_description: form.meta_description || '',
+      seo_keywords: Array.isArray(form.seo_keywords) ? form.seo_keywords : [],
       images: form.images,
       videos: form.videos,
       video_autoplay: form.video_autoplay,
@@ -132,6 +135,20 @@ export default function Products() {
     } catch (e) {
       toast.error(e.message);
     }
+  };
+
+  const aiSeoFill = async () => {
+    if (!form.name.trim()) { toast.error('আগে পণ্যের নাম লিখুন'); return; }
+    try {
+      const category = cats.find((c) => c.id === form.category_id)?.name_bn || cats.find((c) => c.id === form.category_id)?.name || '';
+      const { supabase } = await import('../lib/supabase.js');
+      const { data, error } = await supabase.functions.invoke('ai-seo-draft', { body: { name: form.name, category, details: form.description } });
+      if (error) throw error;
+      const draft = data?.draft;
+      if (!draft) throw new Error(data?.draft_text || 'AI SEO draft পাওয়া যায়নি');
+      setForm((old) => ({ ...old, meta_title: String(draft.seo_title || '').slice(0, 60), meta_description: String(draft.meta_description || '').slice(0, 155), seo_keywords: Array.isArray(draft.focus_keywords) ? draft.focus_keywords : [], description: draft.product_description || old.description }));
+      toast.success('AI SEO তৈরি হয়েছে—পর্যালোচনা করে সেভ করুন');
+    } catch (e) { toast.error(e.message || 'AI SEO তৈরি হয়নি'); }
   };
 
   const columns = [
@@ -290,6 +307,14 @@ export default function Products() {
             </div>
             <textarea className="input min-h-[100px]" value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </div>
+
+          <div className="border border-line rounded-field p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2"><strong className="text-sm">Product SEO</strong><button type="button" className="text-xs text-accent inline-flex items-center gap-1" onClick={aiSeoFill} disabled={!geminiReady()}><Sparkles size={13}/> AI SEO তৈরি করুন</button></div>
+            <div><label className="label">SEO Title ({form.meta_title?.length || 0}/60)</label><input className="input" maxLength={60} value={form.meta_title || ''} onChange={(e) => setForm({ ...form, meta_title: e.target.value })}/></div>
+            <div><label className="label">Meta Description ({form.meta_description?.length || 0}/155)</label><textarea className="input" maxLength={155} rows={3} value={form.meta_description || ''} onChange={(e) => setForm({ ...form, meta_description: e.target.value })}/></div>
+            <div><label className="label">SEO Keywords (কমা দিয়ে আলাদা করুন)</label><input className="input" value={(form.seo_keywords || []).join(', ')} onChange={(e) => setForm({ ...form, seo_keywords: e.target.value.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 10) })}/></div>
+            <p className="text-xs text-ink-muted">AI কেবল draft তৈরি করবে। তথ্য যাচাই করে তারপর সেভ করুন।</p>
           </div>
 
           <div>
