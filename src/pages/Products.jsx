@@ -15,7 +15,7 @@ import { generateProductDescription, geminiReady } from '../lib/gemini.js';
 const EMPTY = {
   name: '', name_bn: '', category_id: '', price: '', old_price: '', stock: '',
   description: '', meta_title: '', meta_description: '', seo_keywords: [], images: [], videos: [], video_autoplay: false,
-  badge: '', tag: '', colors: [], features: [], featured: false, active: true,
+  badge: '', tag: '', colors: [], features: [], featured: false, free_delivery: false, active: true,
 };
 
 export default function Products() {
@@ -100,6 +100,7 @@ export default function Products() {
       colors: form.colors,
       features: form.features,
       featured: form.featured,
+      free_delivery: !!form.free_delivery,
       active: form.active,
     };
     try {
@@ -347,6 +348,12 @@ export default function Products() {
                 onChange={(e) => setForm({ ...form, tag: e.target.value })} />
             </div>
           </div>
+
+          <label className="flex items-center gap-2 text-sm border border-line rounded-field p-3">
+            <input type="checkbox" checked={!!form.free_delivery}
+              onChange={(e) => setForm({ ...form, free_delivery: e.target.checked })} />
+            <span><strong>Free Home Delivery</strong><span className="block text-xs text-ink-muted">এই পণ্য অর্ডারে থাকলে পুরো অর্ডারের ডেলিভারি চার্জ ফ্রি হবে</span></span>
+          </label>
 
           <div className="flex gap-6">
             <label className="flex items-center gap-2 text-sm">
