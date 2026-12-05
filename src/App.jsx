@@ -47,6 +47,7 @@ import CheckoutSettings from './pages/CheckoutSettings.jsx';
 import PageBuilder from './pages/PageBuilder.jsx';
 import AccountSecurity from './pages/AccountSecurity.jsx';
 import Notifications from './pages/Notifications.jsx';
+import BlogPosts from './pages/BlogPosts.jsx';
 
 export default function App() {
   const { loading } = useAuth();
@@ -77,6 +78,7 @@ export default function App() {
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/courier" element={<Courier />} />
         <Route path="/landing" element={<LandingPages />} />
+        <Route path="/blog" element={<BlogPosts />} />
         <Route path="/coupons" element={<Coupons />} />
         <Route path="/campaigns" element={<Campaigns />} />
         <Route path="/loyalty" element={<Loyalty />} />
